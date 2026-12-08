@@ -28,12 +28,16 @@ verified against the EIA API browser 2026-09-17.
 | Maine residential heating oil | `petroleum/pri/wfr` | `series = W_EPD2F_PRS_SME_DPG` | $/gal, excl. tax |
 | Maine residential electricity | `electricity/retail-sales` | `stateid = ME`, `sectorid = RES`, `data = price` | cents/kWh, all-in |
 | Maine residential natural gas | `natural-gas/pri/sum` | `series = N3010ME3` (= `duoarea = SME`, `process = PRS`) | $/Mcf |
+| New England on-highway diesel (prices figure only) | `petroleum/pri/gnd` | `series = EMD_EPD2D_PTE_R1X_DPG` | $/gal, incl. tax |
 
 - Oil is in `data/heating_oil_weekly.csv`, 1990-10 to 2026-11-30.
 - Electricity and gas are in `data/energy_prices.csv`, monthly from 2015-01:
   electricity to 2026-09 (EIA all-in ¢/kWh, converted to $/kWh), natural gas to
   2026-08. EIA withholds some low-volume gas months.
-- `REFRESH <- TRUE` re-pulls all three; last pulled 2026-12-07.
+- Diesel is in `data/diesel_weekly.csv`, 2007-01 to 2026-11-30, used only by
+  the retail prices figure.
+- `REFRESH <- TRUE` in `R/run_all.R` re-pulls all four (diesel through
+  `R/plot_prices.R`); last pulled 2026-12-07.
 - The old v1 API series IDs map cleanly: electricity `ELEC.PRICE.ME-RES.M`
   becomes the retail-sales route selected by `stateid`+`sectorid` (that endpoint
   has no `series` facet); natural gas `NG.N3010ME3.M` becomes series `N3010ME3`.
@@ -51,6 +55,19 @@ EIA surveys residential heating oil **weekly only October through March**. April
 through September it takes one reading a month. The figure breaks the line
 across gaps longer than 70 days rather than interpolating (the threshold exceeds
 14 days because the early 1990s were sampled biweekly).
+
+## Retail prices
+
+The plain prices before any efficiency or COP adjustment, from `R/plot_prices.R`.
+Each fuel is sold in different units, so each unit gets its own panel on a shared
+time axis. Values are not comparable across panels; the delivered-heat figure
+(`figs/energy_comparison.png`) is the comparison.
+
+![Retail energy prices, Maine and New England](figs/prices.png)
+
+Heating oil and diesel move together; diesel includes tax and runs above oil.
+Electricity has nearly doubled since 2015, from ~$0.16 to ~$0.31/kWh, most of
+it since 2022. Gas is shown for heating-season months only.
 
 ## Efficiency and COP assumptions
 
@@ -154,7 +171,8 @@ back ahead.
 ## Rerun checklist
 
 - `REFRESH <- TRUE` in `R/run_all.R`, run, set back. This overwrites
-  `data/heating_oil_weekly.csv` and `data/energy_prices.csv` with fresh EIA pulls.
+  `data/heating_oil_weekly.csv`, `data/energy_prices.csv` and
+  `data/diesel_weekly.csv` with fresh EIA pulls, and redraws both figures.
 - Update the snapshot tables here from sections 6-8 output if prices moved.
 - Re-check the ~$4.15/gal oil break-even against the current all-in ¢/kWh: it is
   `0.30 / (3412 * COP) * 138500 * 0.85` in $/gal terms, so it moves with both the
