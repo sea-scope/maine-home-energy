@@ -11,8 +11,8 @@
 # below. That needs a free key in EIA_API_KEY (~/.Renviron):
 # https://www.eia.gov/opendata/register.php
 # Without REFRESH the script reads the CSVs in data/ (heating oil through
-# 2026-11-30, electricity through 2026-09, gas through 2026-08) and redraws.
-# The diesel CSV only exists after the first REFRESH run.
+# and diesel through 2026-11-30, electricity through 2026-09, gas through
+# 2026-08) and redraws.
 # ==============================================================================
 
 stopifnot(
