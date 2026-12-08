@@ -156,7 +156,7 @@ if (REFRESH) {
     date   = as.Date(paste0(map_chr(rows_elec, "period"), "-01")),
     series = "electricity_me_residential",
     price  = map_dbl(rows_elec, function(r) {
-      if (is.null(r$price)) NA_real_ else as.numeric(r$price) / 100
+      if (is.null(r$price)) NA_real_ else round(as.numeric(r$price) / 100, 4)
     }),
     unit   = "dollars_per_kwh"
   ) |>

@@ -1,7 +1,7 @@
 # Oil vs electricity vs natural gas: cost of delivered heat in Maine
 
-Written 2026-09-17. Puts oil, electricity and natural gas on one axis so a heat
-pump can be priced against an oil boiler. Numbers come from
+Written 2026-09-17, data refreshed 2026-12-07. Puts oil, electricity and
+natural gas on one axis so a heat pump can be priced against an oil boiler. Numbers come from
 `R/energy_comparison_no_resistance.R` sections 6-8; rerun after each refresh.
 Figure: `figs/energy_comparison.png`.
 
@@ -29,19 +29,19 @@ verified against the EIA API browser 2026-09-17.
 | Maine residential electricity | `electricity/retail-sales` | `stateid = ME`, `sectorid = RES`, `data = price` | cents/kWh, all-in |
 | Maine residential natural gas | `natural-gas/pri/sum` | `series = N3010ME3` (= `duoarea = SME`, `process = PRS`) | $/Mcf |
 
-- Oil is in `data/heating_oil_weekly.csv`, weekly from 1990-10.
-- Electricity and gas are in `data/energy_prices.csv`, hand-entered from EIA and
-  re-pullable with `REFRESH <- TRUE`. Electricity monthly 2025-07 to 2026-06
-  (EIA all-in ¢/kWh, converted to $/kWh); natural gas monthly 2024-01 to
-  2026-06. The `REFRESH` path pulls the full monthly history back to 2015.
+- Oil is in `data/heating_oil_weekly.csv`, 1990-10 to 2026-11-30.
+- Electricity and gas are in `data/energy_prices.csv`, monthly from 2015-01:
+  electricity to 2026-09 (EIA all-in ¢/kWh, converted to $/kWh), natural gas to
+  2026-08. EIA withholds some low-volume gas months.
+- `REFRESH <- TRUE` re-pulls all three; last pulled 2026-12-07.
 - The old v1 API series IDs map cleanly: electricity `ELEC.PRICE.ME-RES.M`
   becomes the retail-sales route selected by `stateid`+`sectorid` (that endpoint
   has no `series` facet); natural gas `NG.N3010ME3.M` becomes series `N3010ME3`.
 
 **Use the ALL-IN electricity price.** EIA's retail-sales `price` is total
 residential revenue over total residential kWh, so it already includes supply,
-delivery and fixed charges. Maine all-in has run **~$0.28-0.34/kWh** through
-2025-26 (June 2026: $0.2959). The standard-offer *supply* rate alone
+delivery and fixed charges. Maine all-in has run **~$0.27-0.32/kWh** from July
+2025 to September 2026 (September 2026: $0.313). The standard-offer *supply* rate alone
 (~$0.11-0.13/kWh) is roughly half of that — using it would make electric heat
 look twice as good as it is. The comparison below uses $0.30/kWh all-in.
 
@@ -67,9 +67,21 @@ R script.
 Physical constants: oil 138,500 BTU/gal; electricity 3,412 BTU/kWh; gas 100,000
 BTU/therm, 10.37 therm/Mcf (~103,700 BTU/CCF).
 
-## Snapshot: $ per delivered MMBTU, Maine prices as of September 2026
+## Latest readings, $ per delivered MMBTU
 
-Electricity $0.30/kWh all-in; gas $18/Mcf (heating-season); oil across a
+| Fuel path | Latest price | Date | $/delivered MMBTU |
+|---|---|---|---|
+| Natural gas, condensing 0.95 | $17.87/Mcf | Jan 2026 (last heating-season month) | 18.1 |
+| Heat pump, COP 2.5 | $0.313/kWh | Sep 2026 | 36.7 |
+| Oil boiler 0.85 | $5.25/gal | 2026-11-30 | 44.6 |
+
+Oil opened the 2026-27 season at $5.97 (2026-10-05), peaked at $6.04 the week of
+2026-10-26 ($51.3/MMBTU), and has fallen five weeks running to $5.25.
+
+## Snapshot: $ per delivered MMBTU across a price band
+
+Fixed price points set in section 0 of the script, not the latest readings:
+electricity $0.30/kWh all-in; gas $18/Mcf (heating-season); oil across a
 $4.50-7.00/gal band.
 
 | Fuel path | Price point | $/delivered MMBTU |
@@ -101,18 +113,19 @@ by construction):
 
 ## Takeaway
 
-**In Maine in late 2026, a cold-climate heat pump at seasonal COP 2.5
-(~$35/MMBTU) is cheaper than oil anywhere in the $5.50-7.00/gal range
-($47-59/MMBTU), and roughly ties oil at $4.50-5.00 ($38-42).** It delivers an
-oil-gallon's worth of heat for about $4.14. Natural gas is cheapest of all
-(~$18/MMBTU) where it is available (below). Electric resistance (~$88) is never
-competitive and roughly doubles the oil bill.
+**In Maine at the end of November 2026, a cold-climate heat pump at seasonal COP
+2.5 (~$37/MMBTU at September's $0.313/kWh) is cheaper than oil ($5.25/gal,
+~$45/MMBTU), and is cheaper anywhere in the $5.50-7.00/gal range
+($47-59/MMBTU). It roughly ties oil at $4.50-5.00 ($38-42).** Natural gas is
+cheapest of all (~$18/MMBTU) where it is available (below). Electric resistance
+(~$88) is never competitive and roughly doubles the oil bill.
 
 How it has moved: through 2024-25 Maine oil sat ~$3.30-3.90/gal ($28-33/MMBTU),
-below the heat pump. The March 2026 distillate spike to $5.37 flipped it: at
-$45+/MMBTU oil is well above the heat pump, and even the deep-cold COP-2.0 case.
-As long as oil stays above ~$4.14/gal the heat pump wins on delivered-heat cost
-at $0.30/kWh; below that oil edges back ahead.
+close to the heat pump and below it from August 2024 through early 2026. The March 2026 distillate spike to $5.37 flipped it,
+and oil has stayed above the heat pump since: $51/MMBTU at the late-October
+peak, $45 now. The break-even oil price is ~$4.32/gal at $0.313/kWh (~$4.14 at
+$0.30); above it the heat pump wins on delivered-heat cost, below it oil edges
+back ahead.
 
 ## Caveats
 
@@ -133,8 +146,10 @@ at $0.30/kWh; below that oil edges back ahead.
 - EIA's Maine heating oil price is a survey average of delivered residential
   accounts, skewed toward full-service dealers. Cash-on-delivery dealers run
   well below it. Use EIA for direction and history, not for what to pay.
-- Electricity/gas history in the committed CSV is short (2024-25 on). `REFRESH
-  <- TRUE` pulls the full EIA monthly history for a longer time series.
+- The figure window starts 2024-01; the CSVs go back further (oil to 1990,
+  electricity and gas to 2015).
+- No summer oil readings appear for April-September 2026: the weekly series
+  carries only the October-March survey, so the line breaks across each summer.
 
 ## Rerun checklist
 

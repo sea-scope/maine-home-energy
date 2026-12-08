@@ -28,4 +28,4 @@ EIA_API_KEY=your_key_here
 | `data/energy_prices.csv` | Maine residential electricity (all-in $/kWh) and natural gas ($/Mcf), monthly |
 | `energy_comparison.md` | Method, assumptions, snapshot, caveats |
 
-Data currently runs through 2026-10-12 (oil) and 2026-06 (electricity, gas). All prices nominal.
+Data currently runs through 2026-11-30 (heating oil), 2026-09 (electricity) and 2026-08 (natural gas), refreshed 2026-12-07. All prices nominal.
